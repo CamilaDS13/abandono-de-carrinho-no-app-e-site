@@ -596,7 +596,53 @@
             </div>
 
             <!-- JULHO -->
-            <div class="month-card"><div class="month-header"><span class="month-title">Julho</span><span class="month-total-badge">Aguardando</span></div></div>
+            <div class="month-card" data-mes="Julho">
+                <div class="month-header">
+                    <span class="month-title">Julho</span>
+                    <span class="month-total-badge">840 Pedidos</span>
+                </div>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 177.887,80</strong>
+                    </div>
+                    <div class="summary-item" style="text-align: right;">
+                        <span>Participação</span>
+                        <strong>App: 12,1%<br><span style="color: var(--danger);">Site: 87,9%</span></strong>
+                    </div>
+                </div>
+
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Cliente foi até a forma de pagamento e desistiu</span>
+                    <div class="channel-split">
+                        <div class="channel-box app-best">
+                            <span class="channel-name">APP (10,5%)</span>
+                            <div class="channel-value"><strong>71</strong> ped. <br>R$ 18.960,49</div>
+                        </div>
+                        <div class="channel-box site-worst">
+                            <span class="channel-name">SITE (89,5%)</span>
+                            <div class="channel-value"><strong>606</strong> ped. <br>R$ 126.622,09</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Cliente apenas adicionou produtos no carrinho</span>
+                    <div class="channel-split">
+                        <div class="channel-box app-best">
+                            <span class="channel-name">APP (19,0%)</span>
+                            <div class="channel-value"><strong>31</strong> ped. <br>R$ 6.342,40</div>
+                        </div>
+                        <div class="channel-box site-worst">
+                            <span class="channel-name">SITE (81,0%)</span>
+                            <div class="channel-value"><strong>132</strong> ped. <br>R$ 25.962,82</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- AGOSTO -->
             <div class="month-card"><div class="month-header"><span class="month-title">Agosto</span><span class="month-total-badge">Aguardando</span></div></div>
             <!-- SETEMBRO -->
@@ -649,7 +695,12 @@
                 ["Junho", "Desistência no Pagamento", "APP", "63", "14807.72"],
                 ["Junho", "Desistência no Pagamento", "SITE", "534", "108494.42"],
                 ["Junho", "Limite de Tempo (Carrinho)", "APP", "29", "3903.84"],
-                ["Junho", "Limite de Tempo (Carrinho)", "SITE", "131", "21485.36"]
+                ["Junho", "Limite de Tempo (Carrinho)", "SITE", "131", "21485.36"],
+                // Julho
+                ["Julho", "Desistência no Pagamento", "APP", "71", "18960.49"],
+                ["Julho", "Desistência no Pagamento", "SITE", "606", "126622.09"],
+                ["Julho", "Limite de Tempo (Carrinho)", "APP", "31", "6342.40"],
+                ["Julho", "Limite de Tempo (Carrinho)", "SITE", "132", "25962.82"]
             ];
 
             dados.forEach(row => {
