@@ -3,17 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Abandono de Carrinho - 12 Meses</title>
+    <title>Painel Detalhado de Abandono de Carrinho - 2026</title>
     <style>
         :root {
             --bg-main: #0f172a;
             --card-bg: #1e293b;
+            --card-inner: #0f172a;
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --accent: #38bdf8;
             --border: #334155;
             --danger: #f43f5e;
             --warning: #fbbf24;
+            --info: #818cf8;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
@@ -22,11 +28,11 @@
             color: var(--text-primary);
             margin: 0;
             padding: 20px;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
         }
 
@@ -34,207 +40,204 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             border-bottom: 1px solid var(--border);
             padding-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         header h1 {
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             margin: 0;
             color: var(--text-primary);
         }
 
         header p {
-            margin: 0;
+            margin: 4px 0 0 0;
             font-size: 0.85rem;
             color: var(--text-secondary);
         }
 
-        /* Top 3 Destaques */
-        .top-critical {
+        /* Legenda dos Tipos de Cancelamento */
+        .legend-box {
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 15px;
+            padding: 12px 18px;
             margin-bottom: 25px;
-        }
-
-        .top-critical h3 {
-            margin: 0 0 12px 0;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--accent);
-        }
-
-        .ranking-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-        }
-
-        @media (max-width: 768px) {
-            .ranking-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .rank-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--border);
-            padding: 10px 15px;
-            border-radius: 6px;
             display: flex;
-            justify-content: space-between;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
             align-items: center;
+            gap: 10px;
         }
 
-        .rank-card.first {
-            border-color: var(--danger);
+        .legend-badge {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
         }
 
-        .rank-card.second {
-            border-color: var(--warning);
-        }
+        .legend-badge.pgto { background: var(--danger); }
+        .legend-badge.tempo { background: var(--warning); }
 
-        .rank-card.third {
-            border-color: var(--accent);
-        }
-
-        .rank-info span {
+        .legend-text strong {
             display: block;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .legend-text span {
             font-size: 0.75rem;
             color: var(--text-secondary);
         }
 
-        .rank-info strong {
-            font-size: 1rem;
-            color: var(--text-primary);
-        }
-
-        .rank-value {
-            font-weight: bold;
-            font-size: 0.95rem;
-        }
-
-        .first .rank-value { color: var(--danger); }
-        .second .rank-value { color: var(--warning); }
-        .third .rank-value { color: var(--accent); }
-
-        /* Grade de Meses (De Janeiro a Dezembro) */
+        /* Grade de Meses */
         .months-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
         }
 
-        .month-box {
+        .month-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
         }
 
         .month-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
+            padding-bottom: 10px;
         }
 
-        .month-header h4 {
-            margin: 0;
-            font-size: 1rem;
+        .month-title {
+            font-size: 1.1rem;
+            font-weight: bold;
             color: var(--text-primary);
         }
 
-        .total-badge {
-            font-size: 0.75rem;
-            background: rgba(56, 189, 248, 0.1);
+        .month-total-badge {
+            background: rgba(56, 189, 248, 0.15);
             color: var(--accent);
-            padding: 3px 8px;
-            border-radius: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
             font-weight: 600;
+            font-size: 0.8rem;
         }
 
-        .metrics-mini {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 12px;
+        .month-summary {
+            display: flex;
+            justify-content: space-between;
+            background: var(--card-inner);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .mini-card {
-            background: rgba(15, 23, 42, 0.4);
-            padding: 6px 8px;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-        }
-
-        .mini-card span {
-            font-size: 0.65rem;
-            color: var(--text-secondary);
+        .summary-item span {
             display: block;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
             text-transform: uppercase;
         }
 
-        .mini-card strong {
-            font-size: 0.85rem;
+        .summary-item strong {
+            font-size: 0.9rem;
             color: var(--text-primary);
         }
 
-        /* Canais (App vs Site) dentro do mês */
-        .channels-split {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+        /* Seção por Categoria de Cancelamento */
+        .category-block {
+            background: var(--card-inner);
+            border-radius: 6px;
+            padding: 10px;
+            border-left: 3px solid transparent;
         }
 
-        .channel-col {
-            background: rgba(15, 23, 42, 0.8);
-            border-radius: 4px;
-            padding: 8px;
-            border: 1px solid var(--border);
+        .category-block.pgto {
+            border-left-color: var(--danger);
         }
 
-        .channel-col.worst {
-            background: rgba(244, 63, 94, 0.12);
-            border-color: var(--danger);
+        .category-block.tempo {
+            border-left-color: var(--warning);
         }
 
-        .channel-title {
-            font-size: 0.7rem;
+        .category-title {
+            font-size: 0.75rem;
             font-weight: bold;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .category-block.pgto .category-title { color: #fda4af; }
+        .category-block.tempo .category-title { color: #fde047; }
+
+        .category-desc {
+            font-size: 0.68rem;
             color: var(--text-secondary);
-            margin-bottom: 4px;
+            margin-bottom: 8px;
             display: block;
         }
 
-        .channel-col.worst .channel-title {
-            color: #fda4af;
+        .channel-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
 
-        .channel-data {
+        .channel-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 6px 8px;
+        }
+
+        .channel-name {
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .channel-value {
             font-size: 0.75rem;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+            color: var(--text-primary);
         }
 
-        .channel-data span {
-            color: var(--text-primary);
+        .channel-value strong {
+            color: #fff;
+        }
+
+        /* Destaque para o pior canal (Site) */
+        .site-worst {
+            border-color: rgba(244, 63, 94, 0.4);
+            background: rgba(244, 63, 94, 0.08);
+        }
+
+        .site-worst .channel-name {
+            color: #f87171;
         }
 
         footer {
             text-align: center;
             font-size: 0.75rem;
             color: var(--text-secondary);
-            margin-top: 30px;
+            margin-top: 35px;
             border-top: 1px solid var(--border);
             padding-top: 15px;
         }
@@ -245,454 +248,356 @@
     <div class="container">
         <header>
             <div>
-                <h1>Painel de Abandono de Carrinho</h1>
-                <p>Visão Geral Anual (Janeiro a Dezembro) - Foco em Quantidade de Pedidos</p>
+                <h1>Acompanhamento de Abandono de Carrinho — 2026</h1>
+                <p>Análise Detalhada de Motivos de Cancelamento por Canal (APP x SITE)</p>
             </div>
         </header>
 
-        <!-- Top 3 Meses Críticos (por volume total de pedidos) -->
-        <div class="top-critical">
-            <h3>Top 3 Meses Mais Críticos (Por Qtd. de Pedidos)</h3>
-            <div class="ranking-grid">
-                <div class="rank-card first">
-                    <div class="rank-info">
-                        <span>1º Lugar</span>
-                        <strong>Maio</strong>
-                    </div>
-                    <div class="rank-value">841 Pedidos</div>
+        <!-- Legenda explicativa das orientações -->
+        <div class="legend-box">
+            <div class="legend-item">
+                <div class="legend-badge pgto"></div>
+                <div class="legend-text">
+                    <strong>Desistência na Forma de Pagamento</strong>
+                    <span>Cliente chega até a etapa final do checkout e desiste da compra</span>
                 </div>
-                <div class="rank-card second">
-                    <div class="rank-info">
-                        <span>2º Lugar</span>
-                        <strong>Julho</strong>
-                    </div>
-                    <div class="rank-value">840 Pedidos</div>
-                </div>
-                <div class="rank-card third">
-                    <div class="rank-info">
-                        <span>3º Lugar</span>
-                        <strong>Junho</strong>
-                    </div>
-                    <div class="rank-value">757 Pedidos</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-badge tempo"></div>
+                <div class="legend-text">
+                    <strong>Cancelado por Limite de Tempo</strong>
+                    <span>Cliente apenas insere itens no carrinho, mas não avança</span>
                 </div>
             </div>
         </div>
 
-        <!-- Grade com Todos os Meses -->
+        <!-- Grade com os 12 Meses -->
         <div class="months-grid">
 
             <!-- JANEIRO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Janeiro</h4>
-                    <span class="total-badge">618 Pedidos</span>
+                    <span class="month-title">Janeiro</span>
+                    <span class="month-total-badge">618 Pedidos</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
                         <strong>R$ 115.222,85</strong>
                     </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Normal</strong>
+                    <div class="summary-item" style="text-align: right;">
+                        <span>Pior Canal</span>
+                        <strong style="color: var(--danger);">Site (84,8%)</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>94</strong></span>
-                            <span>R$ 16.584,07</span>
+
+                <!-- Categoria 1: Pgto -->
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Cliente foi até a forma de pagamento e desistiu</span>
+                    <div class="channel-split">
+                        <div class="channel-box">
+                            <span class="channel-name">APP</span>
+                            <div class="channel-value"><strong>61</strong> ped. | R$ 11.370,29</div>
+                        </div>
+                        <div class="channel-box site-worst">
+                            <span class="channel-name">SITE (PIOR)</span>
+                            <div class="channel-value"><strong>427</strong> ped. | R$ 85.352,33</div>
                         </div>
                     </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>524</strong></span>
-                            <span>R$ 98.638,78</span>
+                </div>
+
+                <!-- Categoria 2: Limite Tempo -->
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Cliente apenas adicionou produtos no carrinho</span>
+                    <div class="channel-split">
+                        <div class="channel-box">
+                            <span class="channel-name">APP</span>
+                            <div class="channel-value"><strong>33</strong> ped. | R$ 5.213,78</div>
+                        </div>
+                        <div class="channel-box site-worst">
+                            <span class="channel-name">SITE (PIOR)</span>
+                            <div class="channel-value"><strong>97</strong> ped. | R$ 13.286,45</div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- FEVEREIRO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Fevereiro</h4>
-                    <span class="total-badge">678 Pedidos</span>
+                    <span class="month-title">Fevereiro</span>
+                    <span class="month-total-badge">678 Pedidos</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
                         <strong>R$ 136.061,69</strong>
                     </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Normal</strong>
+                    <div class="summary-item" style="text-align: right;">
+                        <span>Pior Canal</span>
+                        <strong style="color: var(--danger);">Site (87,4%)</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>85</strong></span>
-                            <span>R$ 19.763,66</span>
+
+                <!-- Categoria 1: Pgto -->
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Cliente foi até a forma de pagamento e desistiu</span>
+                    <div class="channel-split">
+                        <div class="channel-box">
+                            <span class="channel-name">APP</span>
+                            <div class="channel-value"><strong>61</strong> ped. | R$ 16.198,15</div>
+                        </div>
+                        <div class="channel-box site-worst">
+                            <span class="channel-name">SITE (PIOR)</span>
+                            <div class="channel-value"><strong>485</strong> ped. | R$ 98.511,54</div>
                         </div>
                     </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>593</strong></span>
-                            <span>R$ 116.298,03</span>
+                </div>
+
+                <!-- Categoria 2: Limite Tempo -->
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Cliente apenas adicionou produtos no carrinho</span>
+                    <div class="channel-split">
+                        <div class="channel-box">
+                            <span class="channel-name">APP</span>
+                            <div class="channel-value"><strong>24</strong> ped. | R$ 3.565,51</div>
+                        </div>
+                        <div class="channel-box site-worst">
+                            <span class="channel-name">SITE (PIOR)</span>
+                            <div class="channel-value"><strong>108</strong> ped. | R$ 17.786,49</div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- MARÇO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Março</h4>
-                    <span class="total-badge">745 Pedidos</span>
+                    <span class="month-title">Março</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 272.547,26</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Normal</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>107</strong></span>
-                            <span>R$ 154.006,72</span>
-                        </div>
-                    </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>638</strong></span>
-                            <span>R$ 118.540,54</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- ABRIL -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Abril</h4>
-                    <span class="total-badge">673 Pedidos</span>
+                    <span class="month-title">Abril</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 132.850,98</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Normal</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>79</strong></span>
-                            <span>R$ 16.017,30</span>
-                        </div>
-                    </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>594</strong></span>
-                            <span>R$ 116.833,68</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
-            <!-- MAIO (1º Lugar em quantidade de pedidos) -->
-            <div class="month-box" style="border-color: var(--danger);">
+            <!-- MAIO -->
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Maio</h4>
-                    <span class="total-badge">841 Pedidos</span>
+                    <span class="month-title">Maio</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 147.035,70</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--danger);">1º Crítico</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>142</strong></span>
-                            <span>R$ 27.919,26</span>
-                        </div>
-                    </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>699</strong></span>
-                            <span>R$ 119.116,44</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- JUNHO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Junho</h4>
-                    <span class="total-badge">757 Pedidos</span>
+                    <span class="month-title">Junho</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 148.691,34</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--accent);">3º Crítico</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>92</strong></span>
-                            <span>R$ 18.711,56</span>
-                        </div>
-                    </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>665</strong></span>
-                            <span>R$ 129.979,78</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- JULHO -->
-            <div class="month-box" style="border-color: var(--warning);">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Julho</h4>
-                    <span class="total-badge">840 Pedidos</span>
+                    <span class="month-title">Julho</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 177.887,80</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--warning);">2º Crítico</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>102</strong></span>
-                            <span>R$ 25.302,89</span>
-                        </div>
-                    </div>
-                    <div class="channel-col worst">
-                        <span class="channel-title">Site (Pior)</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>738</strong></span>
-                            <span>R$ 152.584,91</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- AGOSTO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Agosto</h4>
-                    <span class="total-badge">0 Pedidos</span>
+                    <span class="month-title">Agosto</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 0,00</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
-                    <div class="channel-col">
-                        <span class="channel-title">Site</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- SETEMBRO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Setembro</h4>
-                    <span class="total-badge">0 Pedidos</span>
+                    <span class="month-title">Setembro</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 0,00</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
-                    <div class="channel-col">
-                        <span class="channel-title">Site</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- OUTUBRO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Outubro</h4>
-                    <span class="total-badge">0 Pedidos</span>
+                    <span class="month-title">Outubro</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 0,00</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
-                    <div class="channel-col">
-                        <span class="channel-title">Site</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- NOVEMBRO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Novembro</h4>
-                    <span class="total-badge">0 Pedidos</span>
+                    <span class="month-title">Novembro</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 0,00</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
-                    <div class="channel-col">
-                        <span class="channel-title">Site</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
             <!-- DEZEMBRO -->
-            <div class="month-box">
+            <div class="month-card">
                 <div class="month-header">
-                    <h4>Dezembro</h4>
-                    <span class="total-badge">0 Pedidos</span>
+                    <span class="month-title">Dezembro</span>
+                    <span class="month-total-badge">Aguardando Dados</span>
                 </div>
-                <div class="metrics-mini">
-                    <div class="mini-card">
-                        <span>Total Carrinho</span>
-                        <strong>R$ 0,00</strong>
-                    </div>
-                    <div class="mini-card">
-                        <span>Status</span>
-                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                <div class="month-summary">
+                    <div class="summary-item">
+                        <span>Total Valor Carrinho</span>
+                        <strong>R$ --</strong>
                     </div>
                 </div>
-                <div class="channels-split">
-                    <div class="channel-col">
-                        <span class="channel-title">App</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
-                    <div class="channel-col">
-                        <span class="channel-title">Site</span>
-                        <div class="channel-data">
-                            <span>Pedidos: <strong>0</strong></span>
-                            <span>R$ 0,00</span>
-                        </div>
-                    </div>
+                <div class="category-block pgto">
+                    <span class="category-title">Desistência no Pagamento</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
+                </div>
+                <div class="category-block tempo">
+                    <span class="category-title">Limite de Tempo (Carrinho)</span>
+                    <span class="category-desc">Aguardando envio dos dados...</span>
                 </div>
             </div>
 
         </div>
 
         <footer>
-            Dashboard Analítico de E-commerce &bull; 2026
+            Relatório de Performance E-commerce 2026
         </footer>
     </div>
 
