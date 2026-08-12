@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Abandono de Carrinho - 12 Meses</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --border: #334155;
+            --danger: #f43f5e;
+            --warning: #fbbf24;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        header p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Top 3 Destaques */
+        .top-critical {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .top-critical h3 {
+            margin: 0 0 12px 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+        }
+
+        .ranking-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .ranking-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .rank-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rank-card.first {
+            border-color: var(--danger);
+        }
+
+        .rank-card.second {
+            border-color: var(--warning);
+        }
+
+        .rank-card.third {
+            border-color: var(--accent);
+        }
+
+        .rank-info span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .rank-info strong {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .rank-value {
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .first .rank-value { color: var(--danger); }
+        .second .rank-value { color: var(--warning); }
+        .third .rank-value { color: var(--accent); }
+
+        /* Grade de Meses (De Janeiro a Dezembro) */
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .month-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .month-header h4 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .total-badge {
+            font-size: 0.75rem;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .metrics-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .mini-card {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 6px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .mini-card span {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .mini-card strong {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        /* Canais (App vs Site) dentro do mês */
+        .channels-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .channel-col {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 4px;
+            padding: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .channel-col.worst {
+            background: rgba(244, 63, 94, 0.12);
+            border-color: var(--danger);
+        }
+
+        .channel-title {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .channel-col.worst .channel-title {
+            color: #fda4af;
+        }
+
+        .channel-data {
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .channel-data span {
+            color: var(--text-primary);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>Painel de Abandono de Carrinho</h1>
+                <p>Visão Geral Anual (Janeiro a Dezembro) - Foco em Quantidade de Pedidos</p>
+            </div>
+        </header>
+
+        <!-- Top 3 Meses Críticos (por volume total de pedidos) -->
+        <div class="top-critical">
+            <h3>Top 3 Meses Mais Críticos (Por Qtd. de Pedidos)</h3>
+            <div class="ranking-grid">
+                <div class="rank-card first">
+                    <div class="rank-info">
+                        <span>1º Lugar</span>
+                        <strong>Maio</strong>
+                    </div>
+                    <div class="rank-value">841 Pedidos</div>
+                </div>
+                <div class="rank-card second">
+                    <div class="rank-info">
+                        <span>2º Lugar</span>
+                        <strong>Julho</strong>
+                    </div>
+                    <div class="rank-value">840 Pedidos</div>
+                </div>
+                <div class="rank-card third">
+                    <div class="rank-info">
+                        <span>3º Lugar</span>
+                        <strong>Junho</strong>
+                    </div>
+                    <div class="rank-value">757 Pedidos</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade com Todos os Meses -->
+        <div class="months-grid">
+
+            <!-- JANEIRO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Janeiro</h4>
+                    <span class="total-badge">618 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 115.222,85</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Normal</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>94</strong></span>
+                            <span>R$ 16.584,07</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>524</strong></span>
+                            <span>R$ 98.638,78</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FEVEREIRO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Fevereiro</h4>
+                    <span class="total-badge">678 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 136.061,69</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Normal</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>85</strong></span>
+                            <span>R$ 19.763,66</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>593</strong></span>
+                            <span>R$ 116.298,03</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MARÇO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Março</h4>
+                    <span class="total-badge">745 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 272.547,26</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Normal</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>107</strong></span>
+                            <span>R$ 154.006,72</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>638</strong></span>
+                            <span>R$ 118.540,54</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABRIL -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Abril</h4>
+                    <span class="total-badge">673 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 132.850,98</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Normal</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>79</strong></span>
+                            <span>R$ 16.017,30</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>594</strong></span>
+                            <span>R$ 116.833,68</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIO (1º Lugar em quantidade de pedidos) -->
+            <div class="month-box" style="border-color: var(--danger);">
+                <div class="month-header">
+                    <h4>Maio</h4>
+                    <span class="total-badge">841 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 147.035,70</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--danger);">1º Crítico</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>142</strong></span>
+                            <span>R$ 27.919,26</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>699</strong></span>
+                            <span>R$ 119.116,44</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JUNHO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Junho</h4>
+                    <span class="total-badge">757 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 148.691,34</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--accent);">3º Crítico</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>92</strong></span>
+                            <span>R$ 18.711,56</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>665</strong></span>
+                            <span>R$ 129.979,78</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JULHO -->
+            <div class="month-box" style="border-color: var(--warning);">
+                <div class="month-header">
+                    <h4>Julho</h4>
+                    <span class="total-badge">840 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 177.887,80</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--warning);">2º Crítico</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>102</strong></span>
+                            <span>R$ 25.302,89</span>
+                        </div>
+                    </div>
+                    <div class="channel-col worst">
+                        <span class="channel-title">Site (Pior)</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>738</strong></span>
+                            <span>R$ 152.584,91</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AGOSTO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Agosto</h4>
+                    <span class="total-badge">0 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 0,00</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="channel-col">
+                        <span class="channel-title">Site</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETEMBRO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Setembro</h4>
+                    <span class="total-badge">0 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 0,00</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="channel-col">
+                        <span class="channel-title">Site</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTUBRO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Outubro</h4>
+                    <span class="total-badge">0 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 0,00</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="channel-col">
+                        <span class="channel-title">Site</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOVEMBRO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Novembro</h4>
+                    <span class="total-badge">0 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 0,00</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="channel-col">
+                        <span class="channel-title">Site</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEZEMBRO -->
+            <div class="month-box">
+                <div class="month-header">
+                    <h4>Dezembro</h4>
+                    <span class="total-badge">0 Pedidos</span>
+                </div>
+                <div class="metrics-mini">
+                    <div class="mini-card">
+                        <span>Total Carrinho</span>
+                        <strong>R$ 0,00</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Status</span>
+                        <strong style="color: var(--text-secondary);">Aguardando</strong>
+                    </div>
+                </div>
+                <div class="channels-split">
+                    <div class="channel-col">
+                        <span class="channel-title">App</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="channel-col">
+                        <span class="channel-title">Site</span>
+                        <div class="channel-data">
+                            <span>Pedidos: <strong>0</strong></span>
+                            <span>R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            Dashboard Analítico de E-commerce &bull; 2026
+        </footer>
+    </div>
+
+</body>
+</html>
