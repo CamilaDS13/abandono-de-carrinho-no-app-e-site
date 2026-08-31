@@ -3,263 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Detalhado de Abandono de Carrinho - 2026</title>
+    <title>SISTEMA PINHEIRO | ABANDONO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-main: #0f172a;
-            --card-bg: #1e293b;
-            --card-inner: #0f172a;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent: #38bdf8;
-            --border: #334155;
-            --danger: #f43f5e;
-            --warning: #fbbf24;
-            --success: #22c55e;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 20px;
-            font-size: 13px;
-        }
-
+        :root { --bg-body: #0a0a0c; --card-bg: #1c1c1e; --pinheiro-blue: #38bdf8; --pinheiro-red: #f43f5e; --pinheiro-warn: #fbbf24; --text-main: #ffffff; --text-dim: #a1a1aa; --border: rgba(255, 255, 255, 0.1); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); padding: 30px; }
         .container { max-width: 1400px; margin: 0 auto; }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 15px;
-        }
-
-        header h1 { font-size: 1.5rem; margin: 0; }
-        .status-sync { font-size: 12px; color: var(--success); font-weight: bold; }
-
-        /* Legenda */
-        .legend-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px 18px;
-            margin-bottom: 25px;
-            display: flex;
-            gap: 25px;
-            flex-wrap: wrap;
-        }
-
-        .legend-item { display: flex; align-items: center; gap: 10px; }
-        .legend-badge { width: 12px; height: 12px; border-radius: 3px; }
-        .legend-badge.pgto { background: var(--danger); }
-        .legend-badge.tempo { background: var(--warning); }
-        .legend-text strong { display: block; font-size: 0.85rem; }
-        .legend-text span { font-size: 0.75rem; color: var(--text-secondary); }
-
-        /* Grid */
-        .months-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 20px;
-        }
-
-        .month-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
-        }
-
-        .month-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        .month-title { font-size: 1.1rem; font-weight: bold; }
-        .month-total-badge { background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-weight: 600; }
-
-        .month-summary {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            background: var(--card-inner);
-            padding: 8px 12px;
-            border-radius: 6px;
-        }
-
-        .summary-item span { display: block; font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; }
-        .summary-item strong { font-size: 0.85rem; }
-
-        .category-block { background: var(--card-inner); border-radius: 6px; padding: 10px; border-left: 3px solid transparent; }
-        .category-block.pgto { border-left-color: var(--danger); }
-        .category-block.tempo { border-left-color: var(--warning); }
-        
-        .category-title { font-size: 0.75rem; font-weight: bold; text-transform: uppercase; margin-bottom: 2px; }
-        .category-block.pgto .category-title { color: #fda4af; }
-        .category-block.tempo .category-title { color: #fde047; }
-        
-        .category-desc { font-size: 0.68rem; color: var(--text-secondary); margin-bottom: 8px; display: block; }
-
-        .channel-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .channel-box { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; }
-        .channel-name { font-size: 0.7rem; font-weight: bold; color: var(--text-secondary); display: block; }
-        .channel-value { font-size: 0.72rem; }
-
-        .site-worst { border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.08); }
-        .app-best { border-color: rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.05); }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .month-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .month-card { background: var(--card-bg); border-radius: 24px; padding: 25px; border: 1px solid var(--border); border-top: 4px solid var(--pinheiro-blue); }
+        .m-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .summary { background: #000; padding: 12px; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .cat-box { background: #000; padding: 12px; border-radius: 12px; border-left: 3px solid #555; margin-bottom: 10px; }
+        .cat-box.pgto { border-left-color: var(--pinheiro-red); }
+        .cat-box.tempo { border-left-color: var(--pinheiro-warn); }
+        .channel-row { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; }
+        .val { font-weight: bold; color: #fff; }
     </style>
 </head>
 <body>
-
     <div class="container">
         <header>
-            <div>
-                <h1>Acompanhamento de Abandono de Carrinho — 2026</h1>
-                <p id="statusLabel" class="status-sync">Sincronizando com Google Sheets...</p>
-            </div>
+            <div><h1 style="font-size:24px; font-weight:800">Abandono de Carrinho 2026</h1></div>
+            <img src="https://raw.githubusercontent.com/CamilaDS13/imagens/Principal/logobranca.png" style="height: 35px;">
         </header>
-
-        <div class="legend-box">
-            <div class="legend-item">
-                <div class="legend-badge pgto"></div>
-                <div class="legend-text">
-                    <strong>Desistência na Forma de Pagamento</strong>
-                    <span>Cliente chega até a etapa final do checkout e desiste da compra</span>
-                </div>
-            </div>
-            <div class="legend-item">
-                <div class="legend-badge tempo"></div>
-                <div class="legend-text">
-                    <strong>Cancelado por Limite de Tempo</strong>
-                    <span>Cliente apenas insere itens no carrinho, mas não avança</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="months-grid" id="container-meses">
-            <!-- Cards serão gerados aqui -->
-        </div>
+        <div class="month-grid" id="container"></div>
     </div>
-
     <script>
-        const URL_SHEETS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1_E_y_NO2jbSL9UE_bzrqLO_kBmWvxi5VmkMDxWkhWPHIFATSXry3woXVRMLzI7QZLoso-RBUUvWv/pub?output=csv";
-
-        async function buscarDados() {
-            try {
-                const response = await fetch(URL_SHEETS + "&cache=" + new Date().getTime());
-                const csvText = await response.text();
-                const rows = csvText.split('\n').map(row => row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/));
-                
-                if (rows.length > 1) {
-                    processarDados(rows);
-                    document.getElementById('statusLabel').innerText = "✅ Dados Sincronizados em Tempo Real";
-                }
-            } catch (err) {
-                document.getElementById('statusLabel').innerText = "❌ Erro ao carregar planilha.";
-            }
-        }
-
-        function limparMoeda(v) {
-            if (!v) return 0;
-            let n = v.toString().replace(/"/g, '').replace(/R\$/g, '').replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
-            return parseFloat(n) || 0;
-        }
-
-        function processarDados(rows) {
-            const dadosPorMes = {};
-            const ordemMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-
-            rows.slice(1).forEach(row => {
-                const mes = row[0].replace(/"/g, '').trim();
-                const categoria = row[1].replace(/"/g, '').trim();
-                const canal = row[2].replace(/"/g, '').trim();
-                const pedidos = parseInt(row[3]) || 0;
-                const valor = limparMoeda(row[4]);
-
-                if (!dadosPorMes[mes]) {
-                    dadosPorMes[mes] = { totalPedidos: 0, totalValor: 0, appPedidos: 0, sitePedidos: 0, categorias: {} };
-                }
-
-                dadosPorMes[mes].totalPedidos += pedidos;
-                dadosPorMes[mes].totalValor += valor;
-                if(canal === "APP") dadosPorMes[mes].appPedidos += pedidos;
-                if(canal === "SITE") dadosPorMes[mes].sitePedidos += pedidos;
-
-                if (!dadosPorMes[mes].categorias[categoria]) {
-                    dadosPorMes[mes].categorias[categoria] = { app: { p: 0, v: 0 }, site: { p: 0, v: 0 }, totalCat: 0 };
-                }
-
-                const catObj = dadosPorMes[mes].categorias[categoria];
-                if (canal === "APP") { catObj.app.p += pedidos; catObj.app.v += valor; }
-                else { catObj.site.p += pedidos; catObj.site.v += valor; }
-                catObj.totalCat += pedidos;
+        const URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1_E_y_NO2jbSL9UE_bzrqLO_kBmWvxi5VmkMDxWkhWPHIFATSXry3woXVRMLzI7QZLoso-RBUUvWv/pub?output=csv";
+        async function load() {
+            const r = await fetch(URL + "&t=" + new Date().getTime());
+            const text = await r.text();
+            const rows = text.split('\n').map(l => l.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim()));
+            const dataByMonth = {};
+            
+            rows.slice(1).forEach(r => {
+                const mes = r[0]; if(!dataByMonth[mes]) dataByMonth[mes] = { tP:0, tV:0, cats:{} };
+                const p = parseInt(r[3])||0; const v = parseFloat(r[4].replace(/\./g, '').replace(',', '.'))||0;
+                dataByMonth[mes].tP += p; dataByMonth[mes].tV += v;
+                if(!dataByMonth[mes].cats[r[1]]) dataByMonth[mes].cats[r[1]] = { app:0, appV:0, site:0, siteV:0 };
+                if(r[2] === 'APP') { dataByMonth[mes].cats[r[1]].app += p; dataByMonth[mes].cats[r[1]].appV += v; }
+                else { dataByMonth[mes].cats[r[1]].site += p; dataByMonth[mes].cats[r[1]].siteV += v; }
             });
 
-            const container = document.getElementById('container-meses');
-            container.innerHTML = "";
-
-            Object.keys(dadosPorMes).sort((a,b) => ordemMeses.indexOf(a) - ordemMeses.indexOf(b)).forEach(mes => {
-                const d = dadosPorMes[mes];
-                const percApp = ((d.appPedidos / d.totalPedidos) * 100).toFixed(1);
-                const percSite = ((d.sitePedidos / d.totalPedidos) * 100).toFixed(1);
-
-                let html = `
-                <div class="month-card">
-                    <div class="month-header">
-                        <span class="month-title">${mes}</span>
-                        <span class="month-total-badge">${d.totalPedidos} Pedidos</span>
+            document.getElementById('container').innerHTML = Object.keys(dataByMonth).map(m => {
+                const d = dataByMonth[m];
+                return `<div class="month-card">
+                    <div class="m-header"><strong>${m}</strong><span style="color:var(--pinheiro-blue)">${d.tP} Pedidos</span></div>
+                    <div class="summary">
+                        <div><p style="font-size:10px; color:gray">TOTAL VALOR</p><span class="val">R$ ${d.tV.toLocaleString('pt-BR')}</span></div>
                     </div>
-                    <div class="month-summary">
-                        <div class="summary-item"><span>Total Carrinho</span><strong>${d.totalValor.toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</strong></div>
-                        <div class="summary-item" style="text-align: right;">
-                            <span>Participação</span>
-                            <strong>App: ${percApp}%<br><span style="color:var(--danger)">Site: ${percSite}%</span></strong>
-                        </div>
-                    </div>`;
-
-                // Categorias
-                Object.keys(d.categorias).forEach(cat => {
-                    const c = d.categorias[cat];
-                    const pApp = ((c.app.p / c.totalCat) * 100 || 0).toFixed(1);
-                    const pSite = ((c.site.p / c.totalCat) * 100 || 0).toFixed(1);
-                    const isPgto = cat.toLowerCase().includes("pagamento");
-
-                    html += `
-                    <div class="category-block ${isPgto ? 'pgto' : 'tempo'}">
-                        <span class="category-title">${cat}</span>
-                        <span class="category-desc">${isPgto ? 'Cliente desistiu no checkout' : 'Cliente não avançou com o carrinho'}</span>
-                        <div class="channel-split">
-                            <div class="channel-box app-best">
-                                <span class="channel-name">APP (${pApp}%)</span>
-                                <div class="channel-value"><strong>${c.app.p}</strong> ped.<br>${c.app.v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</div>
+                    ${Object.keys(d.cats).map(c => {
+                        const cat = d.cats[c]; const totalC = cat.app + cat.site;
+                        return `<div class="cat-box ${c.includes('Pagamento')?'pgto':'tempo'}">
+                            <p style="font-size:11px; font-weight:bold">${c.toUpperCase()}</p>
+                            <div class="channel-row">
+                                <div>APP (${((cat.app/totalC)*100||0).toFixed(1)}%)<br><span class="val">${cat.app} ped.</span></div>
+                                <div style="text-align:right">SITE (${((cat.site/totalC)*100||0).toFixed(1)}%)<br><span class="val">${cat.site} ped.</span></div>
                             </div>
-                            <div class="channel-box site-worst">
-                                <span class="channel-name">SITE (${pSite}%)</span>
-                                <div class="channel-value"><strong>${c.site.p}</strong> ped.<br>${c.site.v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</div>
-                            </div>
-                        </div>
-                    </div>`;
-                });
-
-                html += `</div>`;
-                container.innerHTML += html;
-            });
+                        </div>`
+                    }).join('')}
+                </div>`;
+            }).join('');
         }
-
-        window.onload = buscarDados;
+        window.onload = load;
     </script>
 </body>
 </html>
