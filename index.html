@@ -26,12 +26,25 @@
     <div class="container">
         <header>
             <div><h1 style="font-size:24px; font-weight:800">Abandono de Carrinho 2026</h1></div>
-            <img src="https://raw.githubusercontent.com/CamilaDS13/imagens/Principal/logobranca.png" style="height: 35px;">
+            <img src="https://raw.githubusercontent.com/CamilaDS13/imagens/Principal/logobranca.png" style="height: 35px;" onerror="this.style.display='none'">
         </header>
         <div class="month-grid" id="container"></div>
     </div>
     <script>
         const URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1_E_y_NO2jbSL9UE_bzrqLO_kBmWvxi5VmkMDxWkhWPHIFATSXry3woXVRMLzI7QZLoso-RBUUvWv/pub?output=csv";
+
+        // Converte o valor monetário com segurança (com ponto ou vírgula decimal)
+        function parseValor(raw) {
+            if (!raw) return 0;
+            let val = String(raw).trim();
+            if (val.includes(',') && val.includes('.')) {
+                val = val.replace(/\./g, '').replace(',', '.'); // ex: 1.250,50 -> 1250.50
+            } else if (val.includes(',')) {
+                val = val.replace(',', '.'); // ex: 1250,50 -> 1250.50
+            }
+            return parseFloat(val) || 0; // ex: 9265.72 permanece correto
+        }
+
         async function load() {
             const r = await fetch(URL + "&t=" + new Date().getTime());
             const text = await r.text();
@@ -39,12 +52,24 @@
             const dataByMonth = {};
             
             rows.slice(1).forEach(r => {
-                const mes = r[0]; if(!dataByMonth[mes]) dataByMonth[mes] = { tP:0, tV:0, cats:{} };
-                const p = parseInt(r[3])||0; const v = parseFloat(r[4].replace(/\./g, '').replace(',', '.'))||0;
-                dataByMonth[mes].tP += p; dataByMonth[mes].tV += v;
+                if (!r[0]) return;
+                const mes = r[0]; 
+                if(!dataByMonth[mes]) dataByMonth[mes] = { tP:0, tV:0, cats:{} };
+                
+                const p = parseInt(r[3]) || 0; 
+                const v = parseValor(r[4]);
+
+                dataByMonth[mes].tP += p; 
+                dataByMonth[mes].tV += v;
+
                 if(!dataByMonth[mes].cats[r[1]]) dataByMonth[mes].cats[r[1]] = { app:0, appV:0, site:0, siteV:0 };
-                if(r[2] === 'APP') { dataByMonth[mes].cats[r[1]].app += p; dataByMonth[mes].cats[r[1]].appV += v; }
-                else { dataByMonth[mes].cats[r[1]].site += p; dataByMonth[mes].cats[r[1]].siteV += v; }
+                if(r[2] === 'APP') { 
+                    dataByMonth[mes].cats[r[1]].app += p; 
+                    dataByMonth[mes].cats[r[1]].appV += v; 
+                } else { 
+                    dataByMonth[mes].cats[r[1]].site += p; 
+                    dataByMonth[mes].cats[r[1]].siteV += v; 
+                }
             });
 
             document.getElementById('container').innerHTML = Object.keys(dataByMonth).map(m => {
@@ -52,7 +77,10 @@
                 return `<div class="month-card">
                     <div class="m-header"><strong>${m}</strong><span style="color:var(--pinheiro-blue)">${d.tP} Pedidos</span></div>
                     <div class="summary">
-                        <div><p style="font-size:10px; color:gray">TOTAL VALOR</p><span class="val">R$ ${d.tV.toLocaleString('pt-BR')}</span></div>
+                        <div>
+                            <p style="font-size:10px; color:gray">TOTAL VALOR</p>
+                            <span class="val">${d.tV.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                        </div>
                     </div>
                     ${Object.keys(d.cats).map(c => {
                         const cat = d.cats[c]; const totalC = cat.app + cat.site;
