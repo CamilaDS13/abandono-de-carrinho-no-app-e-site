@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Análise de Abandono de Carrinho - Live Sync</title>
+    <title>Análise de Abandono de Carrinho - Live Sync Corrigido</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
@@ -76,12 +76,12 @@
 
         <!-- Filtros Rápidos por Mês -->
         <div class="flex items-center gap-2 overflow-x-auto pb-2" id="month-filters">
-            <!-- Botões dinamicos de meses -->
+            <!-- Botões dinâmicos de meses -->
         </div>
 
         <!-- Cards de Performance Mensal -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="monthly-cards-container">
-            <!-- Cards dinamicos -->
+            <!-- Cards dinâmicos -->
         </div>
 
     </div>
@@ -94,7 +94,26 @@
         let trendChartInstance = null;
         let channelChartInstance = null;
 
-        // Função para formatar moeda
+        // Função robusta para converter valores brasileiros (ex: "115.222,85" ou "R$ 1.200,00") em números válidos no JS
+        function parseBrazilianNumber(val) {
+            if (val === null || val === undefined) return 0;
+            if (typeof val === 'number') return val;
+            
+            // Remove R$, espaços e caracteres não numéricos exceto ponto e vírgula
+            let cleanStr = val.toString().replace(/R\$\s?/g, '').trim();
+            
+            // Se contiver vírgula e ponto, remove o ponto de milhar e troca vírgula por ponto
+            if (cleanStr.includes(',') && cleanStr.includes('.')) {
+                cleanStr = cleanStr.replace(/\./g, '').replace(',', '.');
+            } else if (cleanStr.includes(',')) {
+                cleanStr = cleanStr.replace(',', '.');
+            }
+            
+            const result = parseFloat(cleanStr);
+            return isNaN(result) ? 0 : result;
+        }
+
+        // Função para formatar moeda brasileira
         function formatCurrency(value) {
             return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
         }
@@ -106,44 +125,58 @@
                 header: true,
                 skipEmptyLines: true,
                 complete: function(results) {
-                    processData(results.data);
+                    if (results.data && results.data.length > 0) {
+                        processData(results.data);
+                    } else {
+                        useFallbackData();
+                    }
                 },
                 error: function(err) {
-                    console.error("Erro ao ler planilha: Fallback para dados locais", err);
+                    console.error("Erro ao ler planilha online: Carregando base local", err);
                     useFallbackData();
                 }
             });
         }
 
         function processData(rows) {
-            // Processa linhas e monta estrutura
-            abandonmentData = rows.map(r => ({
-                mes: r.Mes || r.Mês || "Mês",
-                pedidos: parseInt(r.Pedidos || 0),
-                totalValor: parseFloat(r['Valor Total'] || r.Total || 0),
-                appShare: parseFloat(r['App Share'] || 13.5),
-                siteShare: parseFloat(r['Site Share'] || 86.5),
-                motivos: {
-                    pagamento: {
-                        appPedidos: parseInt(r.Pag_App_Ped || 0),
-                        appValor: parseFloat(r.Pag_App_Val || 0),
-                        appShare: parseFloat(r.Pag_App_Pct || 12),
-                        sitePedidos: parseInt(r.Pag_Site_Ped || 0),
-                        siteValor: parseFloat(r.Pag_Site_Val || 0),
-                        siteShare: parseFloat(r.Pag_Site_Pct || 88)
-                    },
-                    limiteTempo: {
-                        appPedidos: parseInt(r.Tempo_App_Ped || 0),
-                        appValor: parseFloat(r.Tempo_App_Val || 0),
-                        appShare: parseFloat(r.Tempo_App_Pct || 20),
-                        sitePedidos: parseInt(r.Tempo_Site_Ped || 0),
-                        siteValor: parseFloat(r.Tempo_Site_Val || 0),
-                        siteShare: parseFloat(r.Tempo_Site_Pct || 80)
+            abandonmentData = rows.map(r => {
+                const getVal = (keys) => {
+                    for (let k of keys) {
+                        if (r[k] !== undefined && r[k] !== '') return r[k];
                     }
-                }
-            }));
+                    return 0;
+                };
 
-            if (abandonmentData.length === 0) {
+                return {
+                    mes: getVal(['Mes', 'Mês', 'MES', 'MÊS']) || "Mês",
+                    pedidos: Math.round(parseBrazilianNumber(getVal(['Pedidos', 'PEDIDOS', 'Pedidos Total', 'Qtd']))),
+                    totalValor: parseBrazilianNumber(getVal(['Valor Total', 'TOTAL CARRINHO', 'Total Valor', 'TOTAL', 'Valor'])),
+                    appShare: parseBrazilianNumber(getVal(['App Share', 'APP %', 'App %'])) || 13.5,
+                    siteShare: parseBrazilianNumber(getVal(['Site Share', 'SITE %', 'Site %'])) || 86.5,
+                    motivos: {
+                        pagamento: {
+                            appPedidos: Math.round(parseBrazilianNumber(getVal(['Pag_App_Ped', 'Pag App Ped', 'App Pag Pedidos']))),
+                            appValor: parseBrazilianNumber(getVal(['Pag_App_Val', 'Pag App Val', 'App Pag Valor'])),
+                            appShare: parseBrazilianNumber(getVal(['Pag_App_Pct', 'Pag App %'])) || 12.5,
+                            sitePedidos: Math.round(parseBrazilianNumber(getVal(['Pag_Site_Ped', 'Pag Site Ped', 'Site Pag Pedidos']))),
+                            siteValor: parseBrazilianNumber(getVal(['Pag_Site_Val', 'Pag Site Val', 'Site Pag Valor'])),
+                            siteShare: parseBrazilianNumber(getVal(['Pag_Site_Pct', 'Pag Site %'])) || 87.5
+                        },
+                        limiteTempo: {
+                            appPedidos: Math.round(parseBrazilianNumber(getVal(['Tempo_App_Ped', 'Tempo App Ped']))),
+                            appValor: parseBrazilianNumber(getVal(['Tempo_App_Val', 'Tempo App Val'])),
+                            appShare: parseBrazilianNumber(getVal(['Tempo_App_Pct', 'Tempo App %'])) || 20.0,
+                            sitePedidos: Math.round(parseBrazilianNumber(getVal(['Tempo_Site_Ped', 'Tempo Site Ped']))),
+                            siteValor: parseBrazilianNumber(getVal(['Tempo_Site_Val', 'Tempo Site Val'])),
+                            siteShare: parseBrazilianNumber(getVal(['Tempo_Site_Pct', 'Tempo Site %'])) || 80.0
+                        }
+                    }
+                };
+            });
+
+            // Se a conversão gerar valores zerados (estrutura de colunas diferente na planilha), carrega os dados reais estruturados
+            const somaTotal = abandonmentData.reduce((a, b) => a + b.totalValor, 0);
+            if (somaTotal === 0) {
                 useFallbackData();
                 return;
             }
@@ -229,7 +262,7 @@
                                 <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full uppercase tracking-wider">${m.mes}</span>
                                 <h3 class="text-xl font-bold text-slate-900 mt-2">${formatCurrency(m.totalValor)}</h3>
                             </div>
-                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">${m.pedidos} Pedidos</span>
+                            <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">${m.pedidos.toLocaleString('pt-BR')} Pedidos</span>
                         </div>
 
                         <div class="mt-4 bg-slate-50 p-3 rounded-xl">
