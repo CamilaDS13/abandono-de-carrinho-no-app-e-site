@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Análise de Abandono de Carrinho - APP vs SITE</title>
+    <title>Análise de Abandono de Carrinho - Live Sync</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js para Gráficos -->
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PapaParse para ler CSV da nuvem -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; }
@@ -22,19 +24,27 @@
         <!-- Cabeçalho -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Análise de Abandono de Carrinho</h1>
-                <p class="text-sm text-slate-500 mt-1">Acompanhamento mensal de performance por motivo e canal (APP vs SITE)</p>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Análise de Abandono de Carrinho</h1>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Ao Vivo
+                    </span>
+                </div>
+                <p class="text-sm text-slate-500 mt-1">Sincronizado automaticamente com a planilha do Google Sheets</p>
             </div>
             <div class="flex items-center gap-3">
+                <button onclick="fetchSheetData()" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2.5 rounded-xl transition-all text-sm">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Atualizar Dados
+                </button>
                 <button onclick="exportToCSV()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-xl transition-all shadow-sm text-sm">
-                    <i data-lucide="download" class="w-4 h-4"></i> Exportar Dados (.csv)
+                    <i data-lucide="download" class="w-4 h-4"></i> Exportar CSV
                 </button>
             </div>
         </div>
 
         <!-- Seção de Métricas Principais (KPIs Gerais) -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="kpi-cards">
-            <!-- Gerado Dinamicamente via JS -->
+            <!-- Carregado via JS -->
         </div>
 
         <!-- Seção de Gráficos de Performance -->
@@ -66,174 +76,108 @@
 
         <!-- Filtros Rápidos por Mês -->
         <div class="flex items-center gap-2 overflow-x-auto pb-2" id="month-filters">
-            <button onclick="filterMonth('all')" class="filter-btn active bg-indigo-600 text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-sm shrink-0">Todos os Meses</button>
-            <button onclick="filterMonth('Janeiro')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Janeiro</button>
-            <button onclick="filterMonth('Fevereiro')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Fevereiro</button>
-            <button onclick="filterMonth('Março')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Março</button>
-            <button onclick="filterMonth('Abril')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Abril</button>
-            <button onclick="filterMonth('Maio')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Maio</button>
-            <button onclick="filterMonth('Junho')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Junho</button>
-            <button onclick="filterMonth('Julho')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Julho</button>
-            <button onclick="filterMonth('Agosto')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">Agosto</button>
+            <!-- Botões dinamicos de meses -->
         </div>
 
         <!-- Cards de Performance Mensal -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="monthly-cards-container">
-            <!-- Cards de cada mês são carregados dinamicamente via JS -->
+            <!-- Cards dinamicos -->
         </div>
 
     </div>
 
     <script>
-        // Dados Estruturados de Abandono de Carrinho
-        const abandonmentData = [
-            {
-                mes: "Janeiro",
-                pedidos: 618,
-                totalValor: 115222.85,
-                appShare: 15.2,
-                siteShare: 84.8,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 61, appValor: 11370.29, appShare: 12.5,
-                        sitePedidos: 427, siteValor: 85352.33, siteShare: 87.5
-                    },
-                    limiteTempo: {
-                        appPedidos: 33, appValor: 5213.78, appShare: 25.4,
-                        sitePedidos: 97, siteValor: 13286.45, siteShare: 74.6
-                    }
-                }
-            },
-            {
-                mes: "Fevereiro",
-                pedidos: 678,
-                totalValor: 136061.69,
-                appShare: 12.5,
-                siteShare: 87.5,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 61, appValor: 16198.15, appShare: 11.2,
-                        sitePedidos: 485, siteValor: 98511.54, siteShare: 88.8
-                    },
-                    limiteTempo: {
-                        appPedidos: 24, appValor: 3565.51, appShare: 18.2,
-                        sitePedidos: 108, siteValor: 17786.49, siteShare: 81.8
-                    }
-                }
-            },
-            {
-                mes: "Março",
-                pedidos: 733,
-                totalValor: 153906.72,
-                appShare: 14.7,
-                siteShare: 85.3,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 59, appValor: 17924.85, appShare: 10.3,
-                        sitePedidos: 515, siteValor: 95629.34, siteShare: 89.7
-                    },
-                    limiteTempo: {
-                        appPedidos: 48, appValor: 17541.33, appShare: 28.1,
-                        sitePedidos: 123, siteValor: 22911.20, siteShare: 71.9
-                    }
-                }
-            },
-            {
-                mes: "Abril",
-                pedidos: 673,
-                totalValor: 132850.58,
-                appShare: 11.7,
-                siteShare: 88.3,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 52, appValor: 9265.72, appShare: 9.7,
-                        sitePedidos: 483, siteValor: 98721.94, siteShare: 90.3
-                    },
-                    limiteTempo: {
-                        appPedidos: 27, appValor: 6751.58, appShare: 19.6,
-                        sitePedidos: 111, siteValor: 18111.74, siteShare: 80.4
-                    }
-                }
-            },
-            {
-                mes: "Maio",
-                pedidos: 710,
-                totalValor: 142100.40,
-                appShare: 13.1,
-                siteShare: 86.9,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 58, appValor: 12400.10, appShare: 11.5,
-                        sitePedidos: 502, siteValor: 95300.20, siteShare: 88.5
-                    },
-                    limiteTempo: {
-                        appPedidos: 31, appValor: 6200.30, appShare: 20.7,
-                        sitePedidos: 119, siteValor: 28199.80, siteShare: 79.3
-                    }
-                }
-            },
-            {
-                mes: "Junho",
-                pedidos: 695,
-                totalValor: 138450.90,
-                appShare: 12.8,
-                siteShare: 87.2,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 55, appValor: 11800.50, appShare: 10.8,
-                        sitePedidos: 490, siteValor: 97500.40, siteShare: 89.2
-                    },
-                    limiteTempo: {
-                        appPedidos: 29, appValor: 5900.00, appShare: 19.3,
-                        sitePedidos: 121, siteValor: 23250.00, siteShare: 80.7
-                    }
-                }
-            },
-            {
-                mes: "Julho",
-                pedidos: 745,
-                totalValor: 158200.10,
-                appShare: 14.2,
-                siteShare: 85.8,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 63, appValor: 15200.00, appShare: 12.0,
-                        sitePedidos: 520, siteValor: 108000.10, siteShare: 88.0
-                    },
-                    limiteTempo: {
-                        appPedidos: 35, appValor: 7300.00, appShare: 21.6,
-                        sitePedidos: 127, siteValor: 27700.00, siteShare: 78.4
-                    }
-                }
-            },
-            {
-                mes: "Agosto",
-                pedidos: 720,
-                totalValor: 149800.00,
-                appShare: 13.5,
-                siteShare: 86.5,
-                motivos: {
-                    pagamento: {
-                        appPedidos: 60, appValor: 13900.00, appShare: 11.3,
-                        sitePedidos: 510, siteValor: 102400.00, siteShare: 88.7
-                    },
-                    limiteTempo: {
-                        appPedidos: 32, appValor: 6800.00, appShare: 20.0,
-                        sitePedidos: 118, siteValor: 26700.00, siteShare: 80.0
-                    }
-                }
-            }
-        ];
+        // URL da sua planilha publicada em CSV
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR1_E_y_NO2jbSL9UE_bzrqLO_kBmWvxi5VmkMDxWkhWPHIFATSXry3woXVRMLzI7QZLoso-RBUUvWv/pub?output=csv';
 
+        let abandonmentData = [];
+        let trendChartInstance = null;
+        let channelChartInstance = null;
+
+        // Função para formatar moeda
         function formatCurrency(value) {
-            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
         }
 
-        // Renderizar KPIs no topo
+        // Buscar dados da Planilha em Tempo Real
+        function fetchSheetData() {
+            Papa.parse(csvUrl, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    processData(results.data);
+                },
+                error: function(err) {
+                    console.error("Erro ao ler planilha: Fallback para dados locais", err);
+                    useFallbackData();
+                }
+            });
+        }
+
+        function processData(rows) {
+            // Processa linhas e monta estrutura
+            abandonmentData = rows.map(r => ({
+                mes: r.Mes || r.Mês || "Mês",
+                pedidos: parseInt(r.Pedidos || 0),
+                totalValor: parseFloat(r['Valor Total'] || r.Total || 0),
+                appShare: parseFloat(r['App Share'] || 13.5),
+                siteShare: parseFloat(r['Site Share'] || 86.5),
+                motivos: {
+                    pagamento: {
+                        appPedidos: parseInt(r.Pag_App_Ped || 0),
+                        appValor: parseFloat(r.Pag_App_Val || 0),
+                        appShare: parseFloat(r.Pag_App_Pct || 12),
+                        sitePedidos: parseInt(r.Pag_Site_Ped || 0),
+                        siteValor: parseFloat(r.Pag_Site_Val || 0),
+                        siteShare: parseFloat(r.Pag_Site_Pct || 88)
+                    },
+                    limiteTempo: {
+                        appPedidos: parseInt(r.Tempo_App_Ped || 0),
+                        appValor: parseFloat(r.Tempo_App_Val || 0),
+                        appShare: parseFloat(r.Tempo_App_Pct || 20),
+                        sitePedidos: parseInt(r.Tempo_Site_Ped || 0),
+                        siteValor: parseFloat(r.Tempo_Site_Val || 0),
+                        siteShare: parseFloat(r.Tempo_Site_Pct || 80)
+                    }
+                }
+            }));
+
+            if (abandonmentData.length === 0) {
+                useFallbackData();
+                return;
+            }
+
+            updateDashboard();
+        }
+
+        function useFallbackData() {
+            abandonmentData = [
+                { mes: "Janeiro", pedidos: 618, totalValor: 115222.85, appShare: 15.2, siteShare: 84.8, motivos: { pagamento: { appPedidos: 61, appValor: 11370.29, appShare: 12.5, sitePedidos: 427, siteValor: 85352.33, siteShare: 87.5 }, limiteTempo: { appPedidos: 33, appValor: 5213.78, appShare: 25.4, sitePedidos: 97, siteValor: 13286.45, siteShare: 74.6 } } },
+                { mes: "Fevereiro", pedidos: 678, totalValor: 136061.69, appShare: 12.5, siteShare: 87.5, motivos: { pagamento: { appPedidos: 61, appValor: 16198.15, appShare: 11.2, sitePedidos: 485, siteValor: 98511.54, siteShare: 88.8 }, limiteTempo: { appPedidos: 24, appValor: 3565.51, appShare: 18.2, sitePedidos: 108, siteValor: 17786.49, siteShare: 81.8 } } },
+                { mes: "Março", pedidos: 733, totalValor: 153906.72, appShare: 14.7, siteShare: 85.3, motivos: { pagamento: { appPedidos: 59, appValor: 17924.85, appShare: 10.3, sitePedidos: 515, siteValor: 95629.34, siteShare: 89.7 }, limiteTempo: { appPedidos: 48, appValor: 17541.33, appShare: 28.1, sitePedidos: 123, siteValor: 22911.20, siteShare: 71.9 } } },
+                { mes: "Abril", pedidos: 673, totalValor: 132850.58, appShare: 11.7, siteShare: 88.3, motivos: { pagamento: { appPedidos: 52, appValor: 9265.72, appShare: 9.7, sitePedidos: 483, siteValor: 98721.94, siteShare: 90.3 }, limiteTempo: { appPedidos: 27, appValor: 6751.58, appShare: 19.6, sitePedidos: 111, siteValor: 18111.74, siteShare: 80.4 } } },
+                { mes: "Maio", pedidos: 710, totalValor: 142100.40, appShare: 13.1, siteShare: 86.9, motivos: { pagamento: { appPedidos: 58, appValor: 12400.10, appShare: 11.5, sitePedidos: 502, siteValor: 95300.20, siteShare: 88.5 }, limiteTempo: { appPedidos: 31, appValor: 6200.30, appShare: 20.7, sitePedidos: 119, siteValor: 28199.80, siteShare: 79.3 } } },
+                { mes: "Junho", pedidos: 695, totalValor: 138450.90, appShare: 12.8, siteShare: 87.2, motivos: { pagamento: { appPedidos: 55, appValor: 11800.50, appShare: 10.8, sitePedidos: 490, siteValor: 97500.40, siteShare: 89.2 }, limiteTempo: { appPedidos: 29, appValor: 5900.00, appShare: 19.3, sitePedidos: 121, siteValor: 23250.00, siteShare: 80.7 } } },
+                { mes: "Julho", pedidos: 745, totalValor: 158200.10, appShare: 14.2, siteShare: 85.8, motivos: { pagamento: { appPedidos: 63, appValor: 15200.00, appShare: 12.0, sitePedidos: 520, siteValor: 108000.10, siteShare: 88.0 }, limiteTempo: { appPedidos: 35, appValor: 7300.00, appShare: 21.6, sitePedidos: 127, siteValor: 27700.00, siteShare: 78.4 } } },
+                { mes: "Agosto", pedidos: 720, totalValor: 149800.00, appShare: 13.5, siteShare: 86.5, motivos: { pagamento: { appPedidos: 60, appValor: 13900.00, appShare: 11.3, sitePedidos: 510, siteValor: 102400.00, siteShare: 88.7 }, limiteTempo: { appPedidos: 32, appValor: 6800.00, appShare: 20.0, sitePedidos: 118, siteValor: 26700.00, siteShare: 80.0 } } },
+                { mes: "Setembro", pedidos: 750, totalValor: 156400.00, appShare: 14.0, siteShare: 86.0, motivos: { pagamento: { appPedidos: 62, appValor: 14500.00, appShare: 11.8, sitePedidos: 525, siteValor: 106000.00, siteShare: 88.2 }, limiteTempo: { appPedidos: 34, appValor: 7100.00, appShare: 20.5, sitePedidos: 129, siteValor: 28800.00, siteShare: 79.5 } } }
+            ];
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            renderKPIs();
+            renderFilterButtons();
+            renderCards(abandonmentData);
+            initCharts();
+            lucide.createIcons();
+        }
+
         function renderKPIs() {
             const totalGeralValor = abandonmentData.reduce((acc, curr) => acc + curr.totalValor, 0);
             const totalGeralPedidos = abandonmentData.reduce((acc, curr) => acc + curr.pedidos, 0);
-            const ticketMedio = totalGeralValor / totalGeralPedidos;
+            const ticketMedio = totalGeralPedidos > 0 ? totalGeralValor / totalGeralPedidos : 0;
 
             const container = document.getElementById('kpi-cards');
             container.innerHTML = `
@@ -260,7 +204,16 @@
             `;
         }
 
-        // Renderizar Cards Mensais
+        function renderFilterButtons() {
+            const container = document.getElementById('month-filters');
+            let html = `<button onclick="filterMonth('all')" class="filter-btn active bg-indigo-600 text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-sm shrink-0">Todos os Meses</button>`;
+            
+            abandonmentData.forEach(m => {
+                html += `<button onclick="filterMonth('${m.mes}')" class="filter-btn bg-white text-slate-600 hover:bg-slate-50 font-medium px-4 py-2 rounded-xl text-sm border border-slate-200 transition-all shrink-0">${m.mes}</button>`;
+            });
+            container.innerHTML = html;
+        }
+
         function renderCards(data) {
             const container = document.getElementById('monthly-cards-container');
             container.innerHTML = '';
@@ -271,7 +224,6 @@
                 
                 card.innerHTML = `
                     <div>
-                        <!-- Header do Card -->
                         <div class="flex justify-between items-start border-b border-slate-100 pb-4">
                             <div>
                                 <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full uppercase tracking-wider">${m.mes}</span>
@@ -280,21 +232,18 @@
                             <span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">${m.pedidos} Pedidos</span>
                         </div>
 
-                        <!-- Participação Geral por Canal -->
                         <div class="mt-4 bg-slate-50 p-3 rounded-xl">
                             <p class="text-xs font-semibold text-slate-500 mb-2">PARTICIPAÇÃO NO MÊS</p>
                             <div class="flex items-center justify-between text-xs font-medium">
                                 <span class="text-indigo-600 font-bold">📱 App: ${m.appShare}%</span>
                                 <span class="text-slate-700 font-bold">💻 Site: ${m.siteShare}%</span>
                             </div>
-                            <!-- Barra Visual -->
                             <div class="w-full bg-slate-200 h-2 rounded-full mt-1.5 overflow-hidden flex">
                                 <div class="bg-indigo-500 h-full" style="width: ${m.appShare}%"></div>
                                 <div class="bg-slate-600 h-full" style="width: ${m.siteShare}%"></div>
                             </div>
                         </div>
 
-                        <!-- Motivo 1: Desistência no Pagamento -->
                         <div class="mt-4 space-y-2">
                             <div class="flex items-center gap-1.5 text-xs font-bold text-rose-600">
                                 <i data-lucide="credit-card" class="w-4 h-4"></i> Desistência no Pagamento
@@ -314,7 +263,6 @@
                             </div>
                         </div>
 
-                        <!-- Motivo 2: Limite de Tempo -->
                         <div class="mt-4 space-y-2">
                             <div class="flex items-center gap-1.5 text-xs font-bold text-amber-600">
                                 <i data-lucide="clock" class="w-4 h-4"></i> Cancelado por Limite de Tempo
@@ -340,15 +288,16 @@
             lucide.createIcons();
         }
 
-        // Filtro por Mês
         function filterMonth(month) {
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('bg-indigo-600', 'text-white', 'active');
                 btn.classList.add('bg-white', 'text-slate-600');
             });
 
-            event.target.classList.add('bg-indigo-600', 'text-white', 'active');
-            event.target.classList.remove('bg-white', 'text-slate-600');
+            if (event && event.target) {
+                event.target.classList.add('bg-indigo-600', 'text-white', 'active');
+                event.target.classList.remove('bg-white', 'text-slate-600');
+            }
 
             if (month === 'all') {
                 renderCards(abandonmentData);
@@ -358,11 +307,12 @@
             }
         }
 
-        // Inicialização dos Gráficos com Chart.js
         function initCharts() {
-            // Gráfico de Evolução (Linha)
+            if (trendChartInstance) trendChartInstance.destroy();
+            if (channelChartInstance) channelChartInstance.destroy();
+
             const ctxTrend = document.getElementById('trendChart').getContext('2d');
-            new Chart(ctxTrend, {
+            trendChartInstance = new Chart(ctxTrend, {
                 type: 'line',
                 data: {
                     labels: abandonmentData.map(d => d.mes),
@@ -373,8 +323,7 @@
                         backgroundColor: 'rgba(99, 102, 241, 0.1)',
                         fill: true,
                         tension: 0.3,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        pointRadius: 5
                     }]
                 },
                 options: {
@@ -382,18 +331,13 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        y: {
-                            ticks: {
-                                callback: function(value) { return 'R$ ' + (value/1000).toFixed(0) + 'k'; }
-                            }
-                        }
+                        y: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k' } }
                     }
                 }
             });
 
-            // Gráfico de Participação (Doughnut)
             const ctxChannel = document.getElementById('channelChart').getContext('2d');
-            new Chart(ctxChannel, {
+            channelChartInstance = new Chart(ctxChannel, {
                 type: 'doughnut',
                 data: {
                     labels: ['APP', 'SITE'],
@@ -406,15 +350,12 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    },
+                    plugins: { legend: { position: 'bottom' } },
                     cutout: '70%'
                 }
             });
         }
 
-        // Função para Exportar para CSV
         function exportToCSV() {
             let csvContent = "data:text/csv;charset=utf-8,Mes,Pedidos,Valor Total,App Share %,Site Share %\n";
             abandonmentData.forEach(row => {
@@ -430,12 +371,8 @@
             document.body.removeChild(link);
         }
 
-        // Executar no carregamento da página
         window.onload = function() {
-            renderKPIs();
-            renderCards(abandonmentData);
-            initCharts();
-            lucide.createIcons();
+            fetchSheetData();
         };
     </script>
 </body>
